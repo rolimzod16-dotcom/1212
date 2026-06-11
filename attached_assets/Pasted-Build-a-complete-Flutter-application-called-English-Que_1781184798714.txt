@@ -1,0 +1,149 @@
+Build a complete Flutter application called "English Quest".
+
+DO NOT create a demo.
+DO NOT create placeholders.
+DO NOT create mock screens only.
+
+The result must be a working Android application that can be compiled into APK and used immediately.
+
+Goal:
+An offline English-learning app for complete beginners (A0 level).
+
+Core experience:
+- Lessons take 6–8 minutes.
+- User completes lesson activities.
+- Gains XP.
+- Unlocks next lesson.
+- Progress is saved locally.
+- Everything works without internet.
+
+Required features:
+
+1. Splash Screen
+- English Quest logo
+- Dark modern theme
+- Auto navigate to app
+
+2. Home Screen
+Show:
+- Continue Learning button
+- Current lesson
+- XP
+- Streak
+- Course progress %
+
+3. Journey Screen
+Show all lessons in order.
+
+Lesson states:
+- Completed
+- Current
+- Locked
+
+4. Fully working Lesson Screen
+
+Support:
+
+A. Hook screen
+
+B. Learn cards
+Word/phrase card
+Tap to reveal translation
+
+C. Examples screen
+Mini-dialogues
+
+D. Phrase Match activity
+
+E. Dialogue Match activity
+
+F. Multiple Choice activity
+
+G. Lesson Complete screen
+
+Show:
+- XP gained
+- Progress
+- Next lesson button
+
+5. Progress System
+
+Store locally using Hive:
+
+- completedLessons
+- xp
+- streak
+- currentLesson
+- courseCompletion
+
+6. Offline Content System
+
+Load lessons from JSON:
+
+assets/content/
+course.json
+levels/
+sections/
+lessons/
+
+Create models and parsing.
+
+7. Include fully working content:
+
+Lesson 1:
+Greetings
+
+Lesson 2:
+My Name
+
+Lesson 3:
+I Am From
+
+Use the lesson JSON architecture already discussed.
+
+8. Design Requirements
+
+Style:
+- Premium mobile app
+- Duolingo-inspired motivation
+- Dark theme
+- Large cards
+- Smooth animations
+- Rounded corners
+- Progress bars
+- XP badges
+
+9. Code Quality
+
+Requirements:
+- Flutter analyze must return zero errors.
+- Fix all warnings that affect stability.
+- Handle missing JSON gracefully.
+- No crashes on empty content.
+- No placeholder TODO widgets.
+
+10. Final Deliverable
+
+When implementation is finished:
+
+Run:
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --debug
+
+Fix all build errors automatically.
+
+Continue working until APK is successfully generated.
+
+Provide:
+- APK location
+- Screenshot paths
+- List of implemented features
+- Remaining missing features
+
+Do not stop after creating screens.
+Do not stop after creating models.
+Do not stop after creating JSON.
+
+The task is complete only when a working APK exists.
