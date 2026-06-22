@@ -55,20 +55,18 @@ function stripProtocol(domain) {
 }
 
 function getDeploymentDomain() {
-  if (process.env.REPLIT_INTERNAL_APP_DOMAIN) {
-    return stripProtocol(process.env.REPLIT_INTERNAL_APP_DOMAIN);
-  }
-
-  if (process.env.REPLIT_DEV_DOMAIN) {
-    return stripProtocol(process.env.REPLIT_DEV_DOMAIN);
-  }
-
+  // Support generic deployment domain (production or custom static host)
   if (process.env.EXPO_PUBLIC_DOMAIN) {
     return stripProtocol(process.env.EXPO_PUBLIC_DOMAIN);
   }
 
+  // Legacy / alternative envs for compatibility during transition (non-Replit hosts)
+  if (process.env.DEPLOY_DOMAIN || process.env.APP_DOMAIN) {
+    return stripProtocol(process.env.DEPLOY_DOMAIN || process.env.APP_DOMAIN);
+  }
+
   console.error(
-    "ERROR: No deployment domain found. Set REPLIT_INTERNAL_APP_DOMAIN, REPLIT_DEV_DOMAIN, or EXPO_PUBLIC_DOMAIN",
+    "ERROR: No deployment domain found. Set EXPO_PUBLIC_DOMAIN (or DEPLOY_DOMAIN / APP_DOMAIN).",
   );
   process.exit(1);
 }
@@ -123,11 +121,12 @@ async function checkMetroHealth() {
   }
 }
 
-function getExpoPublicReplId() {
-  return process.env.REPL_ID || process.env.EXPO_PUBLIC_REPL_ID;
+function getExpoPublicAppId() {
+  // Generic app id for build if provided by host (optional, keeps legacy REPL_ID support)
+  return process.env.EXPO_PUBLIC_APP_ID || process.env.EXPO_PUBLIC_REPL_ID || process.env.REPL_ID;
 }
 
-async function startMetro(expoPublicDomain, expoPublicReplId) {
+async function startMetro(expoPublicDomain, expoPublicAppId) {
   const isRunning = await checkMetroHealth();
   if (isRunning) {
     console.log("Metro already running");
@@ -139,11 +138,11 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
   const env = {
     ...process.env,
     EXPO_PUBLIC_DOMAIN: expoPublicDomain,
-    EXPO_PUBLIC_REPL_ID: expoPublicReplId,
+    EXPO_PUBLIC_APP_ID: expoPublicAppId,
   };
 
-  if (expoPublicReplId) {
-    console.log(`Setting EXPO_PUBLIC_REPL_ID=${expoPublicReplId}`);
+  if (expoPublicAppId) {
+    console.log(`Setting EXPO_PUBLIC_APP_ID=${expoPublicAppId}`);
   }
 
   metroProcess = spawn(
@@ -506,19 +505,29 @@ function updateManifests(manifests, timestamp, baseUrl, assetsByHash) {
 }
 
 async function main() {
+  // Support environments without deployment domain (local dev machines, Google Play native builds, CI without static host).
+  // The full static build flow is only for hosting the Expo web/Go bundle on a custom domain.
+  const hasDomain = !!(process.env.EXPO_PUBLIC_DOMAIN || process.env.DEPLOY_DOMAIN || process.env.APP_DOMAIN);
+  if (!hasDomain) {
+    console.log("Skipping static Expo deployment build (no EXPO_PUBLIC_DOMAIN / DEPLOY_DOMAIN set).");
+    console.log("This is normal for local development and native mobile (Google Play) builds.");
+    console.log("To produce a static web bundle, set EXPO_PUBLIC_DOMAIN and re-run.");
+    process.exit(0);
+  }
+
   console.log("Building static Expo Go deployment...");
 
   setupSignalHandlers();
 
   const domain = getDeploymentDomain();
-  const expoPublicReplId = getExpoPublicReplId();
+  const expoPublicAppId = getExpoPublicAppId();
   const baseUrl = `https://${domain}`;
   const timestamp = `${Date.now()}-${process.pid}`;
 
   prepareDirectories(timestamp);
   clearMetroCache();
 
-  await startMetro(domain, expoPublicReplId);
+  await startMetro(domain, expoPublicAppId);
 
   const downloadTimeout = 600000;
   const downloadPromise = downloadBundlesAndManifests(timestamp);
